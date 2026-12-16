@@ -104,7 +104,7 @@ Inspect's own span tree is kept as it was recorded.
 | Span, type `agent` | `invoke_agent {name}` | INTERNAL | `gen_ai.operation.name=invoke_agent`, `gen_ai.agent.name` |
 | Span, type `tool` (with its tool event) | `execute_tool {name}` | INTERNAL | `gen_ai.operation.name=execute_tool`, `gen_ai.tool.name`, `gen_ai.tool.type=function`, `gen_ai.tool.call.id`; a tool error as `error.type=inspect.tool_{type}` |
 | Other spans (`init`, `solvers`, `solver`, `scorers`, `scorer`) | `{type} {name}`, or the name when they match | INTERNAL | `inspect.span.type` |
-| Model event | `chat {model}` | CLIENT | `gen_ai.provider.name` (`openai` for `openai-api/...`), `gen_ai.request.model` (the last path segment), `inspect.model` (in full), input, output, cache-read and reasoning tokens, `gen_ai.response.finish_reasons`, `gen_ai.response.id`, `agentobs.cost.usd` from the call's own `total_cost`; a failed call as `error.type` (the exception's class) |
+| Model event | `chat {model}` | CLIENT | `gen_ai.provider.name` (`openai` for `openai-api/...`), `gen_ai.request.model` (the last path segment), `inspect.model` (in full), input, output, cache-read and reasoning tokens, `gen_ai.response.finish_reasons`, `gen_ai.response.id`, `agentobs.cost.usd` from the call's own `total_cost`; a failed call as `error.type` (the exception's class, or `inspect.model_error` when the error text doesn't start with one, since it may quote the prompt) |
 | A model call with no recorded end (cancelled) | as above | CLIENT | zero length, `inspect.event.unfinished=true` |
 
 Never read: prompts, model outputs, tool results. With

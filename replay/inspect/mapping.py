@@ -10,6 +10,7 @@ and tool call. IDs are derived from Inspect's own IDs, and times are the
 recorded ones, unshifted."""
 
 import json
+import re
 import zipfile
 from collections import deque
 from collections.abc import Mapping
@@ -27,6 +28,8 @@ from replay.common import derived_id, parse_time, to_unix_nanos
 
 SCOPE = InstrumentationScope("agentobs.replay.inspect", "0.1.0")
 _FLAGS = TraceFlags(TraceFlags.SAMPLED)
+# A dotted Python name, such as openai.RateLimitError.
+_EXCEPTION_CLASS = re.compile(r"[A-Za-z_][\w.]*")
 
 
 @dataclass(frozen=True)
@@ -294,8 +297,16 @@ def _model_call(e: Mapping[str, Any], parent_id: int, include_content: bool) -> 
     status = None
     if e.get("error"):
         message = str(e["error"])
-        attrs["error.type"] = message.split("(", 1)[0] or "inspect.model_error"
+        attrs["error.type"] = _model_error_type(message)
         status = Status(StatusCode.ERROR, message if include_content else None)
     return _Draft(
         f"chat {model}", _span_id(e["uuid"]), parent_id, start, end, attrs, SpanKind.CLIENT, status
     )
+
+
+def _model_error_type(message: str) -> str:
+    """The exception's class from Inspect's error text, as in
+    "RateLimitError('...')". Any other text may quote the prompt, so it
+    becomes a fixed label instead."""
+    name = message.split("(", 1)[0]
+    return name if _EXCEPTION_CLASS.fullmatch(name) else "inspect.model_error"
