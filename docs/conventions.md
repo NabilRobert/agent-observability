@@ -100,7 +100,7 @@ Inspect's own span tree is kept as it was recorded.
 
 | Recorded | Span name | Kind | Mapping |
 |---|---|---|---|
-| The sample | `eval sample {id}` | INTERNAL | `inspect.run`, `inspect.eval_id`, `inspect.task`, `inspect.sample.id`, `inspect.epoch`, `inspect.model`, `gen_ai.provider.name`, `gen_ai.request.model`; scores as `inspect.score.{scorer}.{key}`; a hit limit as `inspect.limit.type` and `inspect.limit.value`; the sample's own totals as `inspect.recorded.cost_usd`, `.input_tokens`, `.output_tokens` (the check compares them with the calls) |
+| The sample | `eval sample {id}` | INTERNAL | `inspect.run`, `inspect.eval_id`, `inspect.task`, `inspect.sample.id`, `inspect.epoch`, `inspect.model`, `gen_ai.provider.name`, `gen_ai.request.model`; scores as `inspect.score.{scorer}.{key}` (numbers and Inspect's grade letters C, I, P and N; any other text only with `--include-content`); a hit limit as `inspect.limit.type` and `inspect.limit.value`; the sample's own totals as `inspect.recorded.cost_usd`, `.input_tokens`, `.output_tokens` (the check compares them with the calls) |
 | Span, type `agent` | `invoke_agent {name}` | INTERNAL | `gen_ai.operation.name=invoke_agent`, `gen_ai.agent.name` |
 | Span, type `tool` (with its tool event) | `execute_tool {name}` | INTERNAL | `gen_ai.operation.name=execute_tool`, `gen_ai.tool.name`, `gen_ai.tool.type=function`, `gen_ai.tool.call.id`; a tool error as `error.type=inspect.tool_{type}` |
 | Other spans (`init`, `solvers`, `solver`, `scorers`, `scorer`) | `{type} {name}`, or the name when they match | INTERNAL | `inspect.span.type` |

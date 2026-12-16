@@ -1,6 +1,6 @@
 """The Inspect replay records no content by default, even where Inspect
-mixes content into a field that is usually a label: a model error whose
-text isn't an exception's class.
+mixes content into fields that are usually labels: a model error whose
+text isn't an exception's class, and a score whose value is free text.
 Built from a minimal sample, without an .eval file."""
 
 from typing import Any
@@ -14,13 +14,14 @@ RESOURCE = resource_for("runs/synthetic")
 T = "2026-10-24T07:42:"
 
 
-def _sample(events: list[dict[str, Any]]) -> Sample:
+def _sample(events: list[dict[str, Any]], scores: dict[str, Any] | None = None) -> Sample:
     data: dict[str, Any] = {
         "id": "e01",
         "epoch": 1,
         "uuid": "sample-uuid-content",
         "started_at": T + "00.000100+00:00",
         "completed_at": T + "09.000000+00:00",
+        "scores": scores or {},
         "events": events,
     }
     return Sample("synthetic", "eval-1", "task", "openai-api/sumopod/gpt-5-mini", data)
@@ -52,3 +53,18 @@ def test_a_model_error_keeps_its_exception_class() -> None:
     sample = _sample([_failed_model_call(f"openai.RateLimitError('{MARKER}')")])
     (call,) = [s for s in spans_for(sample, resource=RESOURCE) if s.name.startswith("chat")]
     assert (call.attributes or {})["error.type"] == "openai.RateLimitError"
+
+
+def test_a_free_text_score_is_recorded_only_with_content_capture() -> None:
+    sample = _sample([], scores={"judge": {"value": {"verdict": f"looks right {MARKER}"}}})
+    assert MARKER not in _attribute_text(spans_for(sample, resource=RESOURCE))
+    captured = spans_for(sample, resource=RESOURCE, include_content=True)
+    assert (captured[0].attributes or {})["inspect.score.judge.verdict"] == f"looks right {MARKER}"
+
+
+def test_inspects_score_labels_and_numbers_are_always_recorded() -> None:
+    sample = _sample([], scores={"match": {"value": "C"}, "suite": {"value": {"strict": 0.5}}})
+    (root,) = [s for s in spans_for(sample, resource=RESOURCE) if s.parent is None]
+    attributes = root.attributes or {}
+    assert attributes["inspect.score.match.value"] == "C"
+    assert attributes["inspect.score.suite.strict"] == 0.5
