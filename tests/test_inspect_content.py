@@ -24,14 +24,14 @@ def _sample(events: list[dict[str, Any]], scores: dict[str, Any] | None = None) 
         "scores": scores or {},
         "events": events,
     }
-    return Sample("synthetic", "eval-1", "task", "openai-api/sumopod/gpt-5-mini", data)
+    return Sample("synthetic", "eval-1", "task", "openai-api/provider/gpt-5-mini", data)
 
 
 def _failed_model_call(error: str) -> dict[str, Any]:
     return {
         "event": "model",
         "uuid": "m1",
-        "model": "openai-api/sumopod/gpt-5-mini",
+        "model": "openai-api/provider/gpt-5-mini",
         "timestamp": T + "00.100000+00:00",
         "error": error,
     }
