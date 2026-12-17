@@ -11,7 +11,13 @@
 set -euo pipefail
 
 HARNESS="$(cd "${1:?usage: run.sh path/to/agent-eval-harness [git-ref] [--include-content]}" && pwd)"
-REF="${2:-origin/main}"
+shift
+# The ref is optional, so an option in its place is not a ref.
+REF=origin/main
+if [ $# -gt 0 ] && [[ "$1" != -* ]]; then
+  REF="$1"
+  shift
+fi
 cd "$(dirname "$0")/../.."
 OUT=replay/inspect/out
 SHA=$(git -C "$HARNESS" rev-parse --short=12 "$REF")
@@ -26,6 +32,6 @@ done < <(git -C "$HARNESS" ls-tree -r --name-only "$REF" -- runs | grep '/inspec
 [ ${#files[@]} -gt 0 ] || { echo "error: no runs/*/inspect.eval at $REF" >&2; exit 2; }
 echo "extracted ${#files[@]} runs from the harness at $SHA"
 
-uv run python -m replay.inspect.replay send "${files[@]}" --snapshot "agent-eval-harness@$SHA" "${@:3}"
+uv run python -m replay.inspect.replay send "${files[@]}" --snapshot "agent-eval-harness@$SHA" "$@"
 sleep 3 # the viewer batches writes
 uv run python -m replay.inspect.replay check "${files[@]}"
