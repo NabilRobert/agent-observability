@@ -27,8 +27,12 @@ are in [`docs/results.md`](docs/results.md).
 
 ## Run it
 
-Needs Docker and [uv](https://docs.astral.sh/uv/). Start the viewer, open
-its UI at http://127.0.0.1:16686, and send it a test span:
+> [!NOTE]
+> Needs Docker and [uv](https://docs.astral.sh/uv/) (Python 3.14 or later,
+> per `pyproject.toml`).
+
+Start the viewer, open its UI at http://127.0.0.1:16686, and send it a
+test span:
 
 ```bash
 docker compose -f viewer/compose.yaml up -d
@@ -40,6 +44,17 @@ uv run python viewer/smoke.py
 
 [`docs/running.md`](docs/running.md) has the rest: the end-to-end trace,
 the harness replay, tracing MCP-backbone, and the tests.
+
+## Checks
+
+Every pull request runs lint, formatting, types, the tests and a secret
+scan ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)): `ruff check`,
+`ruff format --check`, `pyright`, `pytest` and `gitleaks`. The tests run on
+synthetic records, with no viewer or Docker needed:
+
+```bash
+uv run pytest
+```
 
 ## Layout
 
